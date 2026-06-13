@@ -1,0 +1,130 @@
+### 1. Register second tenant (techcorp already exists, try a new one)
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "companyName": "Startup XYZ",
+  "slug": "startupxyz",
+  "firstName": "Priya",
+  "lastName": "Sharma",
+  "email": "priya@startupxyz.com",
+  "password": "Password@123"
+}
+
+###
+
+### 2. Login - TechCorp (registered earlier - still in DB)
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "slug": "techcorp",
+  "email": "ravi@techcorp.com",
+  "password": "Password@123"
+}
+
+###
+
+### 3. Login - Acme (seeded from migration)
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "slug": "acme",
+  "email": "admin@acme.com",
+  "password": "Admin@123"
+}
+
+###
+
+### 4. Get my profile - paste accessToken from login response above
+GET http://localhost:8080/api/auth/me
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJyb2xlIjoiU1VQRVJfQURNSU4iLCJ0ZW5hbnRJZCI6ImIyODgzMzBiLTI0ODktNGExOC05ZjUzLTU2MzdiYTFjZDlmMCIsImVtYWlsIjoicmF2aUB0ZWNoY29ycC5jb20iLCJzdWIiOiI2MmU1OWJiNC0zNWQ3LTQ4N2QtYjI4Yi0xMGVkYWI1MzY5ZjEiLCJpYXQiOjE3Nzc3ODIxMDIsImV4cCI6MTc3Nzc4MzAwMn0._cgSo7qJgbzEwsqL8_1YvgCYtxk1NSD9ZPMZRFVlSFZkdZYtfYPLBnVJimuDTRKusk303g5s1-w0GDntNPZuXA
+
+###
+
+### 5. Try registering duplicate slug - should return 400 error
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "companyName": "Another Corp",
+  "slug": "techcorp",
+  "firstName": "Test",
+  "lastName": "User",
+  "email": "test@another.com",
+  "password": "Password@123"
+}
+
+### 6. List all users in my tenant
+GET http://localhost:8080/api/users
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJyb2xlIjoiU1VQRVJfQURNSU4iLCJ0ZW5hbnRJZCI6ImIyODgzMzBiLTI0ODktNGExOC05ZjUzLTU2MzdiYTFjZDlmMCIsImVtYWlsIjoicmF2aUB0ZWNoY29ycC5jb20iLCJzdWIiOiI2MmU1OWJiNC0zNWQ3LTQ4N2QtYjI4Yi0xMGVkYWI1MzY5ZjEiLCJpYXQiOjE3Nzc3MzQ0NDYsImV4cCI6MTc3NzczNTM0Nn0.SOOS2wx67RIEmr7QgVgFKcP5M6VOLcuVEsRmGnCwMUMAFwCCD7w2k9GkT--uxQyoNZwf6cLQl3NYgtHDWUSgSg
+
+###
+
+### 7. Invite a new MEMBER to TechCorp
+POST http://localhost:8080/api/users/invite
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJyb2xlIjoiU1VQRVJfQURNSU4iLCJ0ZW5hbnRJZCI6ImIyODgzMzBiLTI0ODktNGExOC05ZjUzLTU2MzdiYTFjZDlmMCIsImVtYWlsIjoicmF2aUB0ZWNoY29ycC5jb20iLCJzdWIiOiI2MmU1OWJiNC0zNWQ3LTQ4N2QtYjI4Yi0xMGVkYWI1MzY5ZjEiLCJpYXQiOjE3Nzc3MzQ0NDYsImV4cCI6MTc3NzczNTM0Nn0.SOOS2wx67RIEmr7QgVgFKcP5M6VOLcuVEsRmGnCwMUMAFwCCD7w2k9GkT--uxQyoNZwf6cLQl3NYgtHDWUSgSg
+
+{
+  "email": "member1@techcorp.com",
+  "firstName": "Amit",
+  "lastName": "Singh",
+  "role": "MEMBER",
+  "password": "Password@123"
+}
+
+###
+
+### 8. Invite an ADMIN to TechCorp
+POST http://localhost:8080/api/users/invite
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJyb2xlIjoiU1VQRVJfQURNSU4iLCJ0ZW5hbnRJZCI6ImIyODgzMzBiLTI0ODktNGExOC05ZjUzLTU2MzdiYTFjZDlmMCIsImVtYWlsIjoicmF2aUB0ZWNoY29ycC5jb20iLCJzdWIiOiI2MmU1OWJiNC0zNWQ3LTQ4N2QtYjI4Yi0xMGVkYWI1MzY5ZjEiLCJpYXQiOjE3Nzc3MzQ0NDYsImV4cCI6MTc3NzczNTM0Nn0.SOOS2wx67RIEmr7QgVgFKcP5M6VOLcuVEsRmGnCwMUMAFwCCD7w2k9GkT--uxQyoNZwf6cLQl3NYgtHDWUSgSg
+
+{
+  "email": "admin1@techcorp.com",
+  "firstName": "Sneha",
+  "lastName": "Patel",
+  "role": "ADMIN",
+  "password": "Password@123"
+}
+
+### 9. Get my tenant info (hits Redis cache)
+GET http://localhost:8080/api/tenants/me
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJyb2xlIjoiU1VQRVJfQURNSU4iLCJ0ZW5hbnRJZCI6ImIyODgzMzBiLTI0ODktNGExOC05ZjUzLTU2MzdiYTFjZDlmMCIsImVtYWlsIjoicmF2aUB0ZWNoY29ycC5jb20iLCJzdWIiOiI2MmU1OWJiNC0zNWQ3LTQ4N2QtYjI4Yi0xMGVkYWI1MzY5ZjEiLCJpYXQiOjE3Nzc3ODIxMDIsImV4cCI6MTc3Nzc4MzAwMn0._cgSo7qJgbzEwsqL8_1YvgCYtxk1NSD9ZPMZRFVlSFZkdZYtfYPLBnVJimuDTRKusk303g5s1-w0GDntNPZuXA
+
+###
+
+### 10. Invite one more user (triggers Kafka audit event)
+POST http://localhost:8080/api/users/invite
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJyb2xlIjoiU1VQRVJfQURNSU4iLCJ0ZW5hbnRJZCI6ImIyODgzMzBiLTI0ODktNGExOC05ZjUzLTU2MzdiYTFjZDlmMCIsImVtYWlsIjoicmF2aUB0ZWNoY29ycC5jb20iLCJzdWIiOiI2MmU1OWJiNC0zNWQ3LTQ4N2QtYjI4Yi0xMGVkYWI1MzY5ZjEiLCJpYXQiOjE3Nzc3ODI1OTQsImV4cCI6MTc3Nzc4MzQ5NH0.SEn25lhwaaqs71SKanfuY9Ku6YgJRZQcsG42gPk9LiBE8rHBYHQ68K2Dep81jMcwKWTJhdHfleTjGKGD32sV3w
+
+{
+  "email": "dev1@techcorp.com",
+  "firstName": "Kiran",
+  "lastName": "Rao",
+  "role": "MEMBER",
+  "password": "Password@123"
+}
+
+###
+
+### 11. View audit logs (Kafka consumer saved them to DB)
+GET http://localhost:8080/api/audit
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJyb2xlIjoiU1VQRVJfQURNSU4iLCJ0ZW5hbnRJZCI6ImIyODgzMzBiLTI0ODktNGExOC05ZjUzLTU2MzdiYTFjZDlmMCIsImVtYWlsIjoicmF2aUB0ZWNoY29ycC5jb20iLCJzdWIiOiI2MmU1OWJiNC0zNWQ3LTQ4N2QtYjI4Yi0xMGVkYWI1MzY5ZjEiLCJpYXQiOjE3Nzc3ODIxMDIsImV4cCI6MTc3Nzc4MzAwMn0._cgSo7qJgbzEwsqL8_1YvgCYtxk1NSD9ZPMZRFVlSFZkdZYtfYPLBnVJimuDTRKusk303g5s1-w0GDntNPZuXA
+
+###
+
+### 12. Upgrade plan to PRO
+PATCH http://localhost:8080/api/tenants/plan
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJyb2xlIjoiU1VQRVJfQURNSU4iLCJ0ZW5hbnRJZCI6ImIyODgzMzBiLTI0ODktNGExOC05ZjUzLTU2MzdiYTFjZDlmMCIsImVtYWlsIjoicmF2aUB0ZWNoY29ycC5jb20iLCJzdWIiOiI2MmU1OWJiNC0zNWQ3LTQ4N2QtYjI4Yi0xMGVkYWI1MzY5ZjEiLCJpYXQiOjE3Nzc3ODIxMDIsImV4cCI6MTc3Nzc4MzAwMn0._cgSo7qJgbzEwsqL8_1YvgCYtxk1NSD9ZPMZRFVlSFZkdZYtfYPLBnVJimuDTRKusk303g5s1-w0GDntNPZuXA
+
+{
+  "plan": "PRO"
+}
+### 13
+GET http://localhost:8080/api/audit
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJyb2xlIjoiU1VQRVJfQURNSU4iLCJ0ZW5hbnRJZCI6ImIyODgzMzBiLTI0ODktNGExOC05ZjUzLTU2MzdiYTFjZDlmMCIsImVtYWlsIjoicmF2aUB0ZWNoY29ycC5jb20iLCJzdWIiOiI2MmU1OWJiNC0zNWQ3LTQ4N2QtYjI4Yi0xMGVkYWI1MzY5ZjEiLCJpYXQiOjE3Nzc3ODM5NjEsImV4cCI6MTc3Nzc4NDg2MX0.XVrYzhy1RM-BN6_BchDWW8TJu0WbwbTwz_o1k6n8gjGwlSGylgENU9YUgRGMrNGYlIp8JWfVwQIJF8qqKwNUpA
